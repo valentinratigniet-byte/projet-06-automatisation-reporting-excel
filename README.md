@@ -35,6 +35,31 @@ Un classeur Excel **mis en forme par le code** (`output/exemple_rapport_ventes.x
 Couleurs, formats €, bordures, graphiques : tout est généré programmatiquement
 (openpyxl), identité « Petrol & Ambre ».
 
+## 🧭 Méthodologie : la démarche, étape par étape
+
+**1. Décomposer le travail manuel avant de l'automatiser.** Extraire, agréger, mettre en forme, faire les
+graphiques, vérifier : chaque étape du rapport fait à la main est listée et estimée
+([docs/gain-de-temps.md](docs/gain-de-temps.md)). C'est cette liste qui dit quoi automatiser, et ce que ça rapporte.
+
+**2. Calculer dans la base, pas dans Excel.** Les 4 agrégations (KPI, CA mensuel, top 10 produits, CA par
+catégorie) sont des requêtes SQL. Excel ne reçoit que le résultat : plus de copier-coller ni de tableau croisé à
+reconstruire.
+
+**3. Éviter un faux signal.** La croissance compare les deux derniers mois **complets** : le mois en cours,
+inachevé, ferait toujours apparaître une baisse.
+
+**4. Produire un vrai fichier Excel, pas un export brut.** Formats €, couleurs, barres de données et graphiques
+natifs sont générés par le code (openpyxl). Le destinataire reçoit le classeur qu'il aurait fait lui-même, et il
+peut encore le modifier.
+
+**5. Retirer l'humain du déclenchement.** Le Planificateur de tâches (ou cron) lance le script chaque semaine ; une
+mini-app Streamlit permet de le générer à la demande. La CI génère un rapport complet sur une vraie base à chaque push.
+
+**Ce que j'ai écarté et pourquoi :** une macro VBA (liée à un poste et à un classeur ouvert), un outil BI (le
+besoin est un fichier Excel que l'équipe utilise déjà). **Limites :** les temps « à la main » sont une estimation
+type, pas une mesure chronométrée ; le chiffre d'affaires compte toutes les commandes, annulées comprises, une
+règle à valider avec le métier avant un usage réel.
+
 ## ⏱️ Gain de temps (voir [docs/gain-de-temps.md](docs/gain-de-temps.md))
 
 | | À la main | Automatisé |
