@@ -45,7 +45,9 @@ graphiques, vérifier : chaque étape du rapport fait à la main est listée et 
 catégorie) sont des requêtes SQL. Excel ne reçoit que le résultat : plus de copier-coller ni de tableau croisé à
 reconstruire.
 
-**3. Éviter un faux signal.** La croissance compare les deux derniers mois **complets** : le mois en cours,
+**3. Définir le chiffre d'affaires, puis éviter un faux signal.** Le CA du rapport est le **CA validé**
+(commandes payées, expédiées ou livrées, même règle que le Projet 09) : une commande annulée ou en attente n'est pas
+du chiffre d'affaires, et elle est exclue de toutes les feuilles. La croissance compare les deux derniers mois **complets** : le mois en cours,
 inachevé, ferait toujours apparaître une baisse.
 
 **4. Produire un vrai fichier Excel, pas un export brut.** Formats €, couleurs, barres de données et graphiques
@@ -56,9 +58,8 @@ peut encore le modifier.
 mini-app Streamlit permet de le générer à la demande. La CI génère un rapport complet sur une vraie base à chaque push.
 
 **Ce que j'ai écarté et pourquoi :** une macro VBA (liée à un poste et à un classeur ouvert), un outil BI (le
-besoin est un fichier Excel que l'équipe utilise déjà). **Limites :** les temps « à la main » sont une estimation
-type, pas une mesure chronométrée ; le chiffre d'affaires compte toutes les commandes, annulées comprises, une
-règle à valider avec le métier avant un usage réel.
+besoin est un fichier Excel que l'équipe utilise déjà). **Limite :** les temps « à la main » sont une estimation
+type, pas une mesure chronométrée.
 
 ## ⏱️ Gain de temps (voir [docs/gain-de-temps.md](docs/gain-de-temps.md))
 

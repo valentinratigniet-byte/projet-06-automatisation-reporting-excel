@@ -41,29 +41,40 @@ def header_row(ws, row, headers, start=1):
         c.alignment = Alignment(horizontal="center")
 
 
+VALIDE = "o.status IN ('paid','shipped','delivered')"
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     conn = psycopg2.connect(DSN); cur = conn.cursor()
 
     # --- Extraction + agrégations (le travail manuel, en SQL) ---
-    kpis = q(cur, """
+    # CA validé : commandes payées, expédiées ou livrées (même règle que le Projet 09) ;
+    # les commandes annulées ou en attente ne sont pas du chiffre d'affaires.
+    kpis = q(cur, f"""
         SELECT round(sum(oi.quantity*oi.unit_price),2), count(DISTINCT o.id),
                round(sum(oi.quantity*oi.unit_price)/count(DISTINCT o.id),2)
-        FROM orders o JOIN order_item oi ON oi.order_id=o.id""")[0]
-    mensuel = q(cur, """
+        FROM orders o JOIN order_item oi ON oi.order_id=o.id
+        WHERE {VALIDE}""")[0]
+    mensuel = q(cur, f"""
         SELECT to_char(date_trunc('month',o.order_date),'YYYY-MM') AS mois,
                round(sum(oi.quantity*oi.unit_price),0) AS ca,
                count(DISTINCT o.id) AS commandes
         FROM orders o JOIN order_item oi ON oi.order_id=o.id
+        WHERE {VALIDE}
         GROUP BY 1 ORDER BY 1""")
-    top = q(cur, """
+    top = q(cur, f"""
         SELECT pr.name, round(sum(oi.quantity*oi.unit_price),0) AS ca, sum(oi.quantity) AS unites
-        FROM order_item oi JOIN product pr ON pr.id=oi.product_id
+        FROM order_item oi JOIN orders o ON o.id=oi.order_id
+        JOIN product pr ON pr.id=oi.product_id
+        WHERE {VALIDE}
         GROUP BY 1 ORDER BY 2 DESC LIMIT 10""")
-    categorie = q(cur, """
+    categorie = q(cur, f"""
         SELECT c.name, round(sum(oi.quantity*oi.unit_price),0) AS ca
-        FROM order_item oi JOIN product pr ON pr.id=oi.product_id
+        FROM order_item oi JOIN orders o ON o.id=oi.order_id
+        JOIN product pr ON pr.id=oi.product_id
         JOIN category c ON c.id=pr.category_id
+        WHERE {VALIDE}
         GROUP BY 1 ORDER BY 2 DESC""")
     cur.close(); conn.close()
 

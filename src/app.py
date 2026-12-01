@@ -23,7 +23,8 @@ st.caption("Remplace le reporting Excel manuel : un clic → fichier mis en form
 try:
     con = psycopg2.connect(DSN); cur = con.cursor()
     cur.execute("""SELECT round(sum(oi.quantity*oi.unit_price),0), count(DISTINCT o.id)
-                   FROM orders o JOIN order_item oi ON oi.order_id=o.id""")
+                   FROM orders o JOIN order_item oi ON oi.order_id=o.id
+                   WHERE o.status IN ('paid','shipped','delivered')""")  # CA validé, comme le rapport
     ca, cmd = cur.fetchone(); con.close()
     c1, c2 = st.columns(2)
     c1.metric("Chiffre d'affaires", f"{ca:,.0f} €".replace(",", " "))
